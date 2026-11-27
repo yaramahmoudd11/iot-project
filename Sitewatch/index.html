@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sitewatch · Site monitoring</title>
+<link rel="stylesheet" href="style.css">
+<body>
+<header><div class="bar"><a href="#overview" class="brand"><span class="logo">▰</span>Sitewatch</a><nav><a href="#overview">Overview</a><a href="#cameras">Cameras</a><a href="#activity">Activity log</a></nav><div class="right"><span class="demo" id="mqtt-status">MQTT not connected</span><button id="theme" title="Toggle color scheme" aria-label="Toggle dark mode">☾</button></div></div></header>
+<main id="overview">
+  <div class="heading">
+    <div><div class="eyebrow">SITE OPERATIONS</div><h1>Monitoring overview</h1><p>Live environmental sensor telemetry from STM32 via MQTT.</p></div>
+    <label class="pick"><span>⌖</span><select id="site" aria-label="Select construction site"><option>Riverside Works</option><option>East Yard</option></select></label>
+  </div>
+  <div class="sensors" id="sensors"></div>
+  <div class="grid">
+    <section class="card camera" id="cameras">
+      <div class="cardhead"><div class="eyebrow">VISION NODE</div><h2>Site camera</h2><button id="expand" class="expand" aria-label="Expand camera view">⛶</button></div>
+      <div class="frame" id="frame">
+        <img
+          id="camera-stream"
+          src="http://127.0.0.1:5000/video_feed"
+          alt="Live ESP32-CAM construction site feed"
+        >
+        <div class="rec"><i></i> LIVE STREAM</div>
+        <div class="corners"></div>
+        <div class="camcaption">
+          <small>CAM 01</small>
+          <b id="zone">Waiting for camera...</b>
+        </div>
+      </div>
+      <div class="camfoot">
+        <span><i class="green" id="camera-indicator"></i> ESP32-CAM</span>
+        <span id="camera-status">Connecting to camera...</span>
+      </div>
+    </section>
+    <section class="card intelligence">
+      <div class="cardhead"><div class="eyebrow">LIVE SENSOR ANALYTICS</div><h2>Sensor status</h2></div>
+      <div class="risk"><div><span class="eyebrow">LATEST SYSTEM STATE / GAS ADC</span><strong id="risk">Waiting for telemetry</strong></div><div class="gauge" id="gauge">—</div></div>
+      <div class="metrics"><div><b id="people">—</b><small>Camera people count · not connected</small></div><div><b id="dwell">—</b><small>Camera dwell · not connected</small></div></div>
+      <div class="charttitle">MQ-2 gas readings <small>Latest 24 messages</small></div>
+      <div class="chart" id="chart" role="img" aria-label="Latest MQ-2 gas readings"></div>
+      <div class="axis"><span>Older</span><span>Recent</span><span>Now</span></div>
+    </section>
+  </div>
+  <section class="card log" id="activity"><div class="loghead"><div><div class="eyebrow">LIVE MQTT MESSAGES</div><h2>Activity log</h2></div><select id="filter" aria-label="Filter event source"><option>All sources</option><option>STM32</option><option>Bridge</option></select></div><div id="rows"></div></section>
+</main>
+<dialog id="viewer">
+  <button id="close">Close ✕</button>
+  <img
+    id="viewer-stream"
+    src="http://127.0.0.1:5000/video_feed"
+    alt="Expanded live ESP32-CAM stream"
+  >
+</dialog>
+<script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

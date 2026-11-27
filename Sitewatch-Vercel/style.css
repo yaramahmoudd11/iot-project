@@ -1,0 +1,62 @@
+*{box-sizing:border-box}html{scroll-behavior:smooth;scroll-padding-top:20px}body{--bg:#f4f5f6;--panel:#fff;--text:#202328;--sub:#626972;--line:#e0e3e5;--soft:#f6f7f7;--green:#18754b;--mint:#e8f5ec;--hot:#f06425;margin:0;background:var(--bg);color:var(--text);font:16px/1.45 Inter,"Segoe UI",Arial,sans-serif}body.dark{--bg:#151718;--panel:#202325;--text:#f5f5f2;--sub:#b8bec1;--line:#3c4144;--soft:#2b3031;--green:#81dba3;--mint:#263c30;color-scheme:dark}header{background:var(--panel);border-bottom:1px solid var(--line)}.bar,main{max-width:1440px;margin:auto;padding:0 clamp(18px,4.3vw,74px)}.bar{height:74px;display:flex;align-items:center;gap:6%}.brand{display:flex;align-items:center;gap:10px;font-size:26px;font-weight:790;letter-spacing:-1.5px}.logo{display:grid;place-items:center;width:37px;height:37px;background:var(--hot);border-radius:10px;color:white;position:relative;font-size:0}.logo:after{content:"";width:18px;height:15px;background:repeating-linear-gradient(-35deg,#fff 0 4px,transparent 4px 7px);transform:skewY(-8deg)}a{color:inherit;text-decoration:none}nav{display:flex;gap:26px;height:100%;align-items:stretch}nav a{display:grid;align-items:center;font-weight:600;font-size:14px;color:var(--sub);border-bottom:3px solid transparent;padding-top:3px}nav a.active{color:var(--hot);border-color:var(--hot)}.right{margin-left:auto;display:flex;align-items:center;gap:16px}.demo{font:600 12px monospace;background:var(--soft);border:1px solid var(--line);padding:5px 9px;border-radius:5px}button,select{cursor:pointer;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:7px;padding:8px;font:inherit}button:hover,select:hover{border-color:var(--hot)}#theme,.expand{width:37px;height:37px;padding:0;font-size:22px}.heading{display:flex;justify-content:space-between;align-items:center;gap:16px;margin:38px 0 25px}.eyebrow,.rec,.camcaption small,.axis{font:600 11px/1.5 ui-monospace,Consolas,monospace;letter-spacing:1.4px}.heading .eyebrow{color:var(--hot)}h1,h2,p{margin:0}h1{font-size:clamp(32px,3.3vw,48px);letter-spacing:-2px;line-height:1.15;margin:6px 0 7px}p,.camfoot,.axis,small,.eyebrow{color:var(--sub)}.pick{display:flex;align-items:center;background:var(--panel);border:1px solid var(--line);border-radius:8px;padding-left:13px}.pick span{color:var(--hot);font-size:23px}.pick select{border:0;font-weight:650}.sensors{display:grid;grid-template-columns:repeat(4,1fr);gap:14px;margin-bottom:22px}.card,.sensor{background:var(--panel);border:1px solid var(--line);border-radius:13px;overflow:hidden}.sensor{padding:16px 18px}.sr{display:flex;align-items:center;gap:9px;font-size:14px;font-weight:650}.icon{background:#fff0e6;color:#c85119;border-radius:8px;width:32px;height:32px;display:grid;place-items:center}.icon svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}.value{font-size:26px;font-weight:720;letter-spacing:-1px;margin:11px 0 3px}.sensor small{font-size:13px}.grid{display:grid;grid-template-columns:1.65fr 1fr;gap:18px}.cardhead{position:relative;padding:19px 21px 14px}h2{font-size:22px;letter-spacing:-.85px;margin-top:3px}.expand{position:absolute;top:24px;right:20px}.frame{margin:0 14px;position:relative;height:clamp(240px,22vw,325px);overflow:hidden;border-radius:8px;background:#343a37}.frame img{width:100%;height:100%;object-fit:cover;object-position:center 61%}.frame:after{content:"";position:absolute;inset:0;background:linear-gradient(transparent 50%,#000b)}.rec,.camcaption{position:absolute;z-index:1;color:white}.rec{left:14px;top:14px;background:#181b1ccf;padding:5px 9px;border-radius:4px;letter-spacing:.8px}.rec i,.green{display:inline-block;width:7px;height:7px;border-radius:50%;background:var(--hot);margin-right:5px}.green{background:#49a36c}.camcaption{bottom:17px;left:18px;display:grid}.camcaption small{color:#eee}.camcaption b{font-size:20px}.camfoot,.axis,.charttitle,.loghead,.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.camfoot{font-size:12px;padding:15px 17px}.intelligence{padding:0 20px 15px}.intelligence .cardhead{padding-left:0}.risk{background:var(--mint);border-radius:8px;padding:13px 16px;color:var(--green);display:flex;align-items:center;justify-content:space-between}.risk .eyebrow{color:inherit}.risk strong{display:block;font-size:26px;letter-spacing:-1px}.gauge{border:5px solid #a7cfb6;border-top-color:var(--green);border-radius:50%;height:47px;width:47px;display:grid;place-items:center;font-weight:700}.metrics{display:grid;grid-template-columns:1fr 1fr;margin:15px 0;padding-bottom:14px;border-bottom:1px solid var(--line)}.metrics div+div{padding-left:18px;border-left:1px solid var(--line)}.metrics b{display:block;font-size:24px}.metrics small,.charttitle small{font-size:12px}.charttitle{font-size:14px;font-weight:650}.chart{height:49px;display:flex;align-items:end;gap:4px;margin:8px 0 4px;background:repeating-linear-gradient(to top,var(--line) 0 1px,transparent 1px 20px)}.chart i{background:#f38951;flex:1;border-radius:2px 2px 0 0}.axis{letter-spacing:0;font-weight:400}.log{margin:20px 0 40px;padding:20px}.loghead{margin-bottom:12px}.row{border-top:1px solid var(--line);padding:13px 0;font-size:14px}.row small{margin-left:auto}.row time{font:13px monospace;color:var(--sub)}dialog{padding:12px;border:0;border-radius:12px;background:var(--panel);color:var(--text);max-width:min(95vw,1000px)}dialog img{width:100%;display:block;margin-top:8px}dialog::backdrop{background:#000a}@media(max-width:780px){.grid{grid-template-columns:1fr}.sensors{grid-template-columns:1fr 1fr}.bar{gap:4%}.demo{display:none}.heading{align-items:start;flex-direction:column;margin-top:25px}.frame{height:280px}}@media(max-width:540px){.bar{height:auto;flex-wrap:wrap;padding-top:12px}.brand{font-size:23px}.right{order:1}nav{order:2;width:100%;height:44px}.sensor{padding:12px}.sensors{gap:9px}.value{font-size:23px}.heading p{font-size:14px}.frame{height:220px}.row{flex-wrap:wrap}.row small{font-size:12px}.camfoot{gap:4px}.cardhead{padding-top:16px}}
+/* =========================================
+   SITEWATCH ESP32-CAM INTEGRATION
+========================================= */
+
+/* Live camera stream */
+#camera-stream {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: center 61%;
+}
+
+/* Expanded camera stream */
+#viewer-stream {
+    width: 100%;
+    max-width: 90vw;
+    max-height: 85vh;
+    object-fit: contain;
+}
+
+/* Camera connection indicator */
+#camera-indicator {
+    background: #49a36c;
+    transition: background 0.2s ease;
+}
+
+#camera-indicator.red {
+    background: #dc2626;
+}
+
+/* Live recording indicator */
+.rec i {
+    background: #ef4444;
+    animation: cameraPulse 1.5s infinite;
+}
+
+@keyframes cameraPulse {
+    0%, 100% {
+        opacity: 1;
+    }
+
+    50% {
+        opacity: 0.35;
+    }
+}
+
+/* Camera status text */
+#camera-status {
+    transition: color 0.2s ease;
+}
+
+/* Expanded camera dialog */
+#viewer {
+    width: min(95vw, 1100px);
+}
+
+#viewer img {
+    width: 100%;
+    max-height: 85vh;
+    object-fit: contain;
+}
