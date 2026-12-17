@@ -139,3 +139,42 @@ AI assistance covered firmware edits, troubleshooting and dashboard integration.
 ## G3 computer vision
 
 The local prototype adds YOLO pose tracking, per-person dwell estimates, behavior rules, snapshots, count deviation alerts and activity history. Original sensor cards, raw camera view and activity log are retained. See [README-G3.md](README-G3.md) for installation, local dashboard access, Vercel connection and acceptance tests. Meeting the stated accuracy targets still requires formal trials.
+
+
+### Activate live CV analytics on Vercel
+
+**Requirements:** Python 3.11, Git, a powered ESP32-CAM with the Sitewatch firmware, and a working network connection. The pretrained YOLO pose model runs on the laptop, not on Vercel.
+
+1. Clone the main repository (or pull the latest changes). Open Git Bash in the repository root.
+
+   ```bash
+   git clone https://github.com/yaramahmoudd11/iot-project.git
+   cd iot-project
+   ```
+
+2. Set up the virtual environment once, if it is not already installed:
+
+   ```bash
+   py -3.11 -m venv .venv
+   source .venv/Scripts/activate
+   python -m pip install -r Sitewatch/requirements-cv.txt
+   ```
+
+3. Start the CV service from the repository root. For a controlled classroom test using the existing public MQTT broker:
+
+   ```bash
+   source .venv/Scripts/activate
+   python Sitewatch/cv_service.py --source mqtt --allow-public-demo
+   ```
+
+   Keep this terminal running. The first run may download the pretrained model. For a webcam-only test, use `python Sitewatch/cv_service.py --source webcam` instead.
+
+4. Open the [deployed Sitewatch dashboard](https://sitewatch-dashboard-gamma.vercel.app/) on the same laptop. Scroll below the existing Activity log to **People & safety analytics** and select **Connect live analytics**. If Chrome requests loopback/local-network access, allow it for this trusted project. Alternatively, open the [local CV dashboard](http://127.0.0.1:5050/) directly.
+
+5. Check that the CV panel reports `Live · MQTT`, shows the annotated camera, and updates the people count, individual dwell times, behavior flags, snapshots, recent CV activity and completed tracks. Set the manual expected count to test count-deviation alerts.
+
+**Troubleshooting:** If the panel does not connect, verify `http://127.0.0.1:5050/` opens, the correct version of the CV service is running, and the camera's Serial Monitor shows published frames. Restart the service after updating its files. The Vercel frontend does not run the Python model; remote devices cannot access another laptop's localhost.
+
+**Privacy and validation:** CV snapshots and tracking history remain in local process memory. The existing public MQTT camera transport is suitable only for controlled, consented demonstrations; use a private authenticated camera broker and an access-controlled backend for real monitoring. Behavior flags require human review; the 90% counting target and 9/10 behavior target must be verified through acceptance tests.
+
+See [README-G3.md](README-G3.md) for camera configuration, behavior rules, setup and acceptance-test details.
