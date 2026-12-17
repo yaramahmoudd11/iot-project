@@ -8,10 +8,11 @@ struct WiFiCredentials {
   const char* password;
 };
 
-const WiFiCredentials WIFI_NETWORKS[] = {
-  {"AMA", "$$123Four5$$"},
-  {"iPhone (2)", "01224445"}
-};
+#if __has_include("wifi_secrets.h")
+#include "wifi_secrets.h"
+#else
+#include "wifi_secrets.example.h"
+#endif
 
 const size_t NETWORK_COUNT =
     sizeof(WIFI_NETWORKS) / sizeof(WIFI_NETWORKS[0]);
@@ -33,7 +34,7 @@ const uint32_t MQTT_RETRY_MS = 3000;
 uint32_t lastMqttAttempt = 0;
 
 // ---------- Camera ----------
-const uint32_t FRAME_INTERVAL_MS = 1000;
+const uint32_t FRAME_INTERVAL_MS = 200;
 const size_t MAX_FRAME_BYTES = 40000;
 
 uint32_t lastFrameTime = 0;
@@ -129,6 +130,7 @@ void connectWiFi()
   }
 
   if (WiFi.status() == WL_CONNECTED) {
+    WiFi.setSleep(false);
     Serial.print("Connected to Wi-Fi: ");
     Serial.println(WiFi.SSID());
     Serial.print("IP address: ");

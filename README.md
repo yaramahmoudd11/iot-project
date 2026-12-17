@@ -2,7 +2,7 @@
 
 Sitewatch is a construction-site monitoring prototype developed for **CIE448 — IoT Systems Engineering** at Zewail City. It combines door, flame and gas/smoke sensing with camera frames, MQTT communication, email alerts and a web dashboard for mobile and laptop users.
 
-The STM32 collects sensor readings and controls the flame output. An ESP8266 forwards the readings to HiveMQ, while an ESP32-CAM publishes JPEG frames. The dashboard displays sensor states, connection status, recent activity and the camera feed. Computer-vision features are planned for G3.
+The STM32 collects sensor readings and controls the flame output. An ESP8266 forwards the readings to HiveMQ, while an ESP32-CAM publishes JPEG frames. The dashboard displays sensor states, connection status, recent activity and the camera feed. G3 adds pretrained person detection, dwell-time tracking and behavior flagging on the laptop.
 
 [Open the deployed dashboard](https://sitewatch-dashboard-gamma.vercel.app/) · [Main project repository](https://github.com/yaramahmoudd11/iot-project) · [Dashboard deployment repository](https://github.com/yaramahmoudd11/sitewatch-dashboard)
 
@@ -23,7 +23,7 @@ flowchart TD
 
 The repository contains two dashboard versions. `Sitewatch/` uses a Python service on the laptop to validate incoming JPEGs, count frames, track their age and serve an MJPEG stream. `Sitewatch-Vercel/` receives JPEG messages directly in the browser through MQTT over secure WebSockets. Vercel hosts the HTML, CSS and JavaScript used by that browser dashboard.
 
-The current Python receiver performs frame validation and streaming. The planned CV model will add people counting, dwell-time tracking and behavior analysis on the laptop.
+The current Python receiver performs frame validation and streaming. The G3 CV service adds people counting, dwell-time tracking and behavior analysis on the laptop. See [G3 CV setup](README-G3.md).
 
 ## Repository structure
 
@@ -82,7 +82,7 @@ Embedded nodes connect to `broker.hivemq.com` on port `1883`. The hosted dashboa
 | `felo_2006/camera/frame` | One raw JPEG frame per message. |
 | `felo_2006/camera/status` | Camera status message. |
 
-The bridge checks the CRC attached to each STM32 serial frame before forwarding it. The camera targets one frame per second and skips JPEGs larger than 40,000 bytes. Actual delivery depends on the connection. The hosted dashboard marks the camera unavailable after five seconds without an accepted frame.
+The bridge checks the CRC attached to each STM32 serial frame before forwarding it. The camera targets five frames per second and skips JPEGs larger than 40,000 bytes. Actual delivery depends on the connection. The hosted dashboard marks the camera unavailable after five seconds without an accepted frame.
 
 ## Running the prototype
 
@@ -134,3 +134,8 @@ These records support the demonstrated functions. Full requirement acceptance st
 The project uses STM32 HAL and CMSIS, Arduino board cores, ArduinoMqttClient, ArduinoJson, MQTT.js, Espressif's camera driver, Flask and Paho MQTT.
 
 AI assistance covered firmware edits, troubleshooting and dashboard integration. The team assembled the hardware, integrated the components and checked the demonstrated outputs using the submitted test evidence.
+
+
+## G3 computer vision
+
+The local prototype adds YOLO pose tracking, per-person dwell estimates, behavior rules, snapshots, count deviation alerts and activity history. Original sensor cards, raw camera view and activity log are retained. See [README-G3.md](README-G3.md) for installation, local dashboard access, Vercel connection and acceptance tests. Meeting the stated accuracy targets still requires formal trials.
