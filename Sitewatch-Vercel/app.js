@@ -130,6 +130,7 @@ function renderSensors() {
 }
 
 function handleMessage(topic, payload) {
+  if (topic.startsWith('felo_2006/site/recipients')) return;
   if (topic === FRAME_TOPIC) {
     displayFrame(payload);
     return;
@@ -255,4 +256,4 @@ function displayFrame(bytes) {
 }
 
 setCameraLive(false);
-connectMqtt();
+// connectMqtt() is called by auth.js after login

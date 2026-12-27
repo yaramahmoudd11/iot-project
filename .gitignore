@@ -8,3 +8,4 @@ snapshots/
 recordings/
 *.mp4
 sketch_nov24a/wifi_secrets.h
+iotproject_esp8266/alert_secret.h

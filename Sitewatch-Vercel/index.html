@@ -4,7 +4,16 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Sitewatch · Site monitoring</title>
 <link rel="stylesheet" href="style.css">
-<body>
+<body class="locked">
+<div id="login">
+  <div class="card loginbox">
+    <h2>Sitewatch login</h2>
+    <input id="login-user" type="text" placeholder="Username" autocomplete="username">
+    <input id="login-pass" type="password" placeholder="Password" autocomplete="current-password">
+    <button id="login-btn" type="button">Log in</button>
+    <p id="login-msg" role="status"></p>
+  </div>
+</div>
 <header><div class="bar"><a href="#overview" class="brand"><span class="logo">▰</span>Sitewatch</a><nav><a href="#overview">Overview</a><a href="#cameras">Cameras</a><a href="#activity">Activity log</a></nav><div class="right"><span class="demo" id="mqtt-status">MQTT not connected</span><button id="theme" title="Toggle color scheme" aria-label="Toggle dark mode">☾</button></div></div></header>
 <main id="overview">
   <div class="heading">
@@ -42,6 +51,13 @@
       <div class="axis"><span>Older</span><span>Recent</span><span>Now</span></div>
     </section>
   </div>
+  <section class="card mailcard">
+    <div class="eyebrow">ALERTS</div><h2>Warning emails</h2>
+    <p>Added addresses receive warnings along with the team.</p>
+    <div class="mailrow"><input id="mail-input" type="email" placeholder="name@example.com"><button id="mail-add" type="button">Add</button><button id="logout" type="button">Log out</button></div>
+    <ul id="mail-list"></ul>
+    <p id="mail-msg" role="status"></p>
+  </section>
   <section class="card log" id="activity"><div class="loghead"><div><div class="eyebrow">LIVE MQTT MESSAGES</div><h2>Activity log</h2></div><select id="filter" aria-label="Filter event source"><option>All sources</option><option>STM32</option><option>Bridge</option></select></div><div id="rows"></div></section>
 </main>
 <dialog id="viewer">
@@ -54,6 +70,7 @@
 </dialog>
 <script src="https://unpkg.com/mqtt/dist/mqtt.min.js"></script>
 <script src="app.js"></script>
+<script src="auth.js"></script>
 
   <script src="cv-embed.js"></script>
 </body>
