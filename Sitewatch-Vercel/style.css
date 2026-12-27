@@ -66,3 +66,5 @@ body.locked header,body.locked main{display:none}
 .mailcard{margin:22px 0;padding:22px}.mailrow{display:flex;gap:10px;flex-wrap:wrap}
 .loginbox input,.loginbox button,.mailcard input,.mailcard button{font:inherit;color:inherit;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:9px 12px}
 .mailcard input{flex:1;min-width:200px}#mail-list li{margin:6px 0}#mail-list button{margin-left:10px;padding:3px 8px}
+
+.charttitle,.chart{display:none}#gauge{font-size:1.1rem}

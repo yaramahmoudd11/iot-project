@@ -72,6 +72,9 @@ function renderSensors() {
   const gas = Number.isFinite(Number(t.gas)) ? Number(t.gas) : null;
   const smoke = t.smoke === true;
   const flame = t.flame === true;
+  const gasDanger = smoke || ['GAS_SMOKE_WARNING', 'ESCALATED_FIRE', 'URGENT_GAS_LEAK'].includes(t.state);
+  const gasWord = gasDanger ? 'Danger' : t.adc_ok === 0 ? 'Sensor error' :
+    t.ready === 0 ? 'Warming up' : gas === null ? 'Waiting' : 'Safe';
   const door = t.door || 'Unknown';
   const state = t.state || 'Waiting for telemetry';
 
@@ -83,7 +86,7 @@ function renderSensors() {
     },
     {
       name: 'Smoke / gas',
-      value: smoke ? 'Smoke detected' : gas === null ? 'Waiting' : `${gas} ADC`,
+      value: gasWord,
       detail: `MQ-2 · ready: ${t.ready ?? '—'} · ADC: ${t.adc_ok ?? '—'}`
     },
     {
@@ -93,7 +96,7 @@ function renderSensors() {
     },
     {
       name: 'Flame sensor',
-      value: flame ? 'Flame detected' : t.flame === false ? 'Clear' : 'Waiting',
+      value: flame ? 'Danger' : t.flame === false ? 'Safe' : 'Waiting',
       detail: `PB15: ${t.PB15 ?? '—'} · priority: ${t.priority ?? '—'}`
     }
   ];
@@ -118,8 +121,8 @@ function renderSensors() {
   if (risk) risk.textContent = smoke || flame ? 'Alert' : state;
   const gauge = el('gauge');
   if (gauge) {
-    gauge.textContent = gas === null ? '—' : gas;
-    gauge.title = 'Latest MQ-2 gas sensor reading (ADC)';
+    gauge.textContent = gasDanger || flame ? 'Danger' : gas === null ? '—' : gasWord === 'Safe' ? 'Safe' : '…';
+    gauge.title = 'Gas and flame status';
     gauge.parentElement.style.cssText = smoke || flame
       ? 'background:#ffe0df;color:#a3211b'
       : '';
@@ -152,7 +155,7 @@ function handleMessage(topic, payload) {
   } else if (topic === 'felo_2006/site/telemetry') {
     latestTelemetry = data;
     const parts = [
-      `Gas ${data.gas ?? '—'} ADC`,
+      `Gas ${['GAS_SMOKE_WARNING', 'ESCALATED_FIRE', 'URGENT_GAS_LEAK'].includes(data.state) || data.smoke ? 'DANGER' : data.ready === 0 ? 'warming up' : 'safe'}`,
       `smoke ${data.smoke ? 'YES' : 'no'}`,
       `flame ${data.flame ? 'YES' : 'no'}`,
       `door ${data.door ?? 'unknown'}`,

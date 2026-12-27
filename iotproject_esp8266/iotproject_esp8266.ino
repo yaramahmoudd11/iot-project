@@ -5,6 +5,9 @@
 #include <string.h>
 #include <time.h>
 #include <WiFiClientSecure.h>
+#include <bearssl/bearssl_hmac.h> // ESP8266 only
+#include "alert_secret.h"
+static_assert(sizeof(SIGNING_KEY_HEX) == 65, "Paste SIGNING_KEY into alert_secret.h");
 
 #if defined(ESP32)
 #include <WiFi.h>
@@ -22,7 +25,7 @@ SoftwareSerial stmSerial(D6, D7); // RX, TX
 #define TOPIC_PREFIX "felo_2006/"
 
 const char *const WIFI_SSID = "iPhone (2)";
-const char *const WIFI_PASSWORD = "01224445";
+const char *const WIFI_PASSWORD = "CHANGE_ME";
 const struct {
   const char *ssid;
   const char *password;
@@ -54,7 +57,19 @@ const char *const RECIPIENT_EMAILS[] = {
   "s-filopater.talaat@zewailcity.edu.eg"
 };
 constexpr size_t RECIPIENT_COUNT = sizeof(RECIPIENT_EMAILS) / sizeof(RECIPIENT_EMAILS[0]);
-const char *const GMAIL_APP_PASSWORD = "zwredolwytniuyac";
+// Extra recipients added from the dashboard
+constexpr size_t MAX_EXTRA = 5;
+char extraEmails[MAX_EXTRA][65];
+size_t extraCount;
+uint32_t recipientsVersion;
+
+size_t totalRecipients() { return RECIPIENT_COUNT + extraCount; }
+const char *recipientAt(size_t i)
+{
+  return i < RECIPIENT_COUNT ? RECIPIENT_EMAILS[i] : extraEmails[i - RECIPIENT_COUNT];
+}
+
+const char *const GMAIL_APP_PASSWORD = "CHANGE_ME";
 
 // Gmail App Password label in Google is: iotproject
 // The label is not the password. Generate an App Password at:
@@ -444,10 +459,10 @@ Serial.println("TLS CONNECTION SUCCESSFUL!");
   {
     // Send one RCPT TO per recipient; succeed if at least one is accepted.
     size_t accepted = 0;
-    for (size_t i = 0; i < RECIPIENT_COUNT; i++)
+    for (size_t i = 0; i < totalRecipients(); i++)
     {
       String command = "RCPT TO:<";
-      command += RECIPIENT_EMAILS[i];
+      command += recipientAt(i);
       command += ">";
       smtpClient.print(command);
       smtpClient.print("\r\n");
@@ -457,7 +472,7 @@ Serial.println("TLS CONNECTION SUCCESSFUL!");
       else
       {
         Serial.print("Recipient rejected: ");
-        Serial.println(RECIPIENT_EMAILS[i]);
+        Serial.println(recipientAt(i));
       }
     }
     ok = (accepted > 0);
@@ -481,11 +496,11 @@ Serial.println("TLS CONNECTION SUCCESSFUL!");
     smtpClient.print("From: iotproject <");
     smtpClient.print(SENDER_EMAIL);
     smtpClient.print(">\r\nTo: ");
-    for (size_t i = 0; i < RECIPIENT_COUNT; i++)
+    for (size_t i = 0; i < totalRecipients(); i++)
     {
       if (i > 0)
         smtpClient.print(", ");
-      smtpClient.print(RECIPIENT_EMAILS[i]);
+      smtpClient.print(recipientAt(i));
     }
     smtpClient.print("\r\nSubject: ");
     smtpClient.print(subject);
@@ -629,9 +644,75 @@ bool publish(const char *topic, const char *body, bool retained, uint8_t qos)
   return mqtt.endMessage() && written == length;
 }
 
+// Message: version|email1,email2|HMAC-SHA256 hex
+void updateRecipients(const String &message)
+{
+  const int first = message.indexOf('|');
+  const int last = message.lastIndexOf('|');
+  if (first < 1 || last <= first)
+    return;
+
+  uint8_t key[32], mac[32];
+  for (int i = 0; i < 32; i++)
+  {
+    char pair[3] = {SIGNING_KEY_HEX[i * 2], SIGNING_KEY_HEX[i * 2 + 1], '\0'};
+    key[i] = strtoul(pair, nullptr, 16);
+  }
+
+  const String signedText = "recipients|" + message.substring(0, last);
+  br_hmac_key_context keyContext;
+  br_hmac_context context;
+  br_hmac_key_init(&keyContext, &br_sha256_vtable, key, sizeof(key));
+  br_hmac_init(&context, &keyContext, 0);
+  br_hmac_update(&context, signedText.c_str(), signedText.length());
+  br_hmac_out(&context, mac);
+
+  char expected[65];
+  for (int i = 0; i < 32; i++)
+    snprintf(expected + i * 2, 3, "%02x", mac[i]);
+  if (message.substring(last + 1) != expected)
+    return;
+
+  const uint32_t version = strtoul(message.c_str(), nullptr, 10);
+  if (version < recipientsVersion)
+    return;
+  recipientsVersion = version;
+
+  extraCount = 0;
+  int start = first + 1;
+  while (start < last && extraCount < MAX_EXTRA)
+  {
+    int end = message.indexOf(',', start);
+    if (end < 0 || end > last)
+      end = last;
+    const String email = message.substring(start, end);
+    if (email.length() < 65 && email.indexOf('@') > 0 &&
+        email.indexOf('\r') < 0 && email.indexOf('\n') < 0 && email.indexOf('>') < 0)
+      strcpy(extraEmails[extraCount++], email.c_str());
+    start = end + 1;
+  }
+
+  const String applied(version);
+  publish(TOPIC_PREFIX "site/recipients/applied", applied.c_str(), true, 0);
+  Serial.print("Extra email recipients: ");
+  Serial.println(extraCount);
+}
+
 void onCommand(int size)
 {
   const String topic = mqtt.messageTopic();
+  if (topic == TOPIC_PREFIX "site/recipients")
+  {
+    String message;
+    while (mqtt.available())
+    {
+      const int byte = mqtt.read();
+      if (byte >= 0 && message.length() < 512)
+        message += static_cast<char>(byte);
+    }
+    updateRecipients(message);
+    return;
+  }
   char payload[12];
   int length = 0;
   while (mqtt.available())
@@ -783,6 +864,7 @@ void loop()
     mqtt.subscribe(TOPIC_PREFIX "site/cmd/rise", 1);
     mqtt.subscribe(TOPIC_PREFIX "site/cmd/calibrate", 1);
     mqtt.subscribe(TOPIC_PREFIX "site/cmd/selftest", 1);
+    mqtt.subscribe(TOPIC_PREFIX "site/recipients", 1);
 
     statusPublished = false;
     lastReport = now - REPORT_INTERVAL;

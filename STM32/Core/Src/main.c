@@ -5,7 +5,7 @@
 #include <string.h>
 
 /* Set these from a calibrated module. Zero disables the corresponding rule. */
-#define DEFAULT_GAS_THRESHOLD 0U
+#define DEFAULT_GAS_THRESHOLD 2200U
 #define DEFAULT_RISE_THRESHOLD 0U
 #define MQ2_WARMUP_MS 180000U
 #define FRAME_BYTES 256U
