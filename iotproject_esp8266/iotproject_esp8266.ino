@@ -30,7 +30,7 @@ const struct {
   const char *ssid;
   const char *password;
 } networks[] = {
-  {"AMA", "$$123Four5$$"},
+  {"", "$$"},
   {WIFI_SSID, WIFI_PASSWORD}  // iPhone (2)
 };
 struct EmailAlert;
